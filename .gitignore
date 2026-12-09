@@ -4,6 +4,8 @@ playwright-report
 
 backend/node_modules
 backend/.env
+backend/error.log
+backend/request.log
 
 # Logs
 ./frontend/logs
