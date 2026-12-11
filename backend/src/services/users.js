@@ -1,17 +1,21 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const User = require("../models/user");
 const { UnauthorizedError, NotFoundError } = require("../errors");
+const prisma = require('../db')
 
 const { JWT_SECRET = "dev-secret-cinereact" } = process.env;
 
 async function cadastrar({ nome, email, password, role }) {
   const hash = await bcrypt.hash(password, 10);
-  return User.create({ nome, email, password: hash, role });
+
+  return prisma.user.create({
+    data: { nome, email, password: hash, role }
+  })
 }
 
 async function autenticar({ email, password }) {
-  const user = await User.findOne({ email }).select("+password");
+  const user = await prisma.user.findUnique({ where: { email }, omit: { password: false } });
+
   if (!user) {
     throw new UnauthorizedError("Email ou senha incorretos");
   }
@@ -21,13 +25,16 @@ async function autenticar({ email, password }) {
     throw new UnauthorizedError("Email ou senha incorretos");
   }
 
-  return jwt.sign({ _id: user._id, role: user.role }, JWT_SECRET, {
+  return jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, {
     expiresIn: "7d",
   });
 }
 
 async function buscarPorId(id) {
-  const user = await User.findById(id);
+
+  const user = prisma.user.findUnique({
+    where: { id }
+  })
   if (!user) {
     throw new NotFoundError("Usuario nao encontrado");
   }
@@ -35,26 +42,25 @@ async function buscarPorId(id) {
 }
 
 async function listarFavoritos(userId) {
-  const user = await User.findById(userId).populate("favorites");
-  return user.favorites;
+  const favorites = await prisma.favorite.findMany({ where: { userId }, include: { movie: true } })
+
+  return favorites.map(f => f.movie);
 }
 
 async function adicionarFavorito(userId, movieId) {
-  const user = await User.findByIdAndUpdate(
-    userId,
-    { $addToSet: { favorites: movieId } },
-    { new: true }
-  ).populate("favorites");
-  return user.favorites;
+  await prisma.favorite.upsert({
+    where: { userId_movieId: { userId, movieId } },
+    create: { userId, movieId },
+    update: {}
+  })
+  return listarFavoritos(userId);
 }
 
 async function removerFavorito(userId, movieId) {
-  const user = await User.findByIdAndUpdate(
-    userId,
-    { $pull: { favorites: movieId } },
-    { new: true }
-  ).populate("favorites");
-  return user.favorites;
+  await prisma.favorite.deleteMany({
+    where: { userId, movieId },
+  })
+  return listarFavoritos(userId);
 }
 
 module.exports = {

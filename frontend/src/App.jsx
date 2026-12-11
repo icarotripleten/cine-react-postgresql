@@ -30,7 +30,7 @@ function App() {
         ? await removerFavorito(usuario.token, id)
         : await adicionarFavorito(usuario.token, id);
 
-      setFavoritosIds(favoritos.map((filme) => filme._id));
+      setFavoritosIds(favoritos.map((filme) => filme.id));
     } catch (e) {
       console.error(e);
     }
@@ -80,7 +80,7 @@ function App() {
     (async () => {
       try {
         const favoritos = await buscarFavoritos(usuario.token);
-        setFavoritosIds(favoritos.map((filme) => filme._id));
+        setFavoritosIds(favoritos.map((filme) => filme.id));
       } catch (e) {
         console.error(e);
       }

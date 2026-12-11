@@ -19,7 +19,7 @@ async function login(req, res, next) {
 
 async function getCurrentUser(req, res, next) {
   try {
-    res.status(200).send(await usersService.buscarPorId(req.user._id));
+    res.status(200).send(await usersService.buscarPorId(req.user.id));
   } catch (err) {
     next(err);
   }
@@ -27,7 +27,7 @@ async function getCurrentUser(req, res, next) {
 
 async function getFavorites(req, res, next) {
   try {
-    res.status(200).send(await usersService.listarFavoritos(req.user._id));
+    res.status(200).send(await usersService.listarFavoritos(req.user.id));
   } catch (err) {
     next(err);
   }
@@ -37,7 +37,7 @@ async function addFavorite(req, res, next) {
   try {
     res
       .status(200)
-      .send(await usersService.adicionarFavorito(req.user._id, req.params.movieId));
+      .send(await usersService.adicionarFavorito(req.user.id, req.params.movieId));
   } catch (err) {
     next(err);
   }
@@ -47,7 +47,7 @@ async function removeFavorite(req, res, next) {
   try {
     res
       .status(200)
-      .send(await usersService.removerFavorito(req.user._id, req.params.movieId));
+      .send(await usersService.removerFavorito(req.user.id, req.params.movieId));
   } catch (err) {
     next(err);
   }

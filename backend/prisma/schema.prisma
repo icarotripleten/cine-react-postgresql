@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+model Movie {
+  id     String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titulo String  @db.VarChar(200)
+  ano    Int
+  genero String  @default("Outro")
+  nota   Float   @default(0)
+  poster String?
+  resumo String  @default("")
+
+  favoritos Favorite[]
+
+  @@map("movies")
+}
+
+model User {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome     String @default("Cinefilo") @db.VarChar(40)
+  email    String @unique
+  password String
+  role     Role   @default(user)
+
+  favoritos Favorite[]
+
+  @@map("users")
+}
+
+model Favorite {
+  userId    String   @map("user_id") @db.Uuid
+  movieId   String   @map("movie_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@id([userId, movieId])
+  @@map("favorites")
+}

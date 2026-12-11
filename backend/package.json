@@ -11,6 +11,8 @@
     "start:e2e": "node server.e2e.js"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^2.4.3",
     "celebrate": "^15.0.3",
     "cors": "^2.8.5",
@@ -19,13 +21,13 @@
     "express-winston": "^4.2.0",
     "joi": "^17.13.3",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5",
     "winston": "^3.17.0"
   },
   "devDependencies": {
     "jest": "^30.5.2",
     "mongodb-memory-server": "^11.3.0",
     "nodemon": "^3.1.9",
+    "prisma": "^7.10.1",
     "supertest": "^7.3.1"
   }
 }
